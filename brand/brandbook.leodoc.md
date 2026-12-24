@@ -129,7 +129,7 @@ Inter — OFL, полная кириллица; LeoDoc встраивает ег
 # Шесть типов слайдов — шесть макетов шаблона
 <!-- slide-layout: 03 Макет -->
 
-![Шесть типов слайдов — шесть макетов шаблона](asset:6053bfcb5ed166e2c94ed0abea6aee795b5b9249bd0f2a53dd026cefa2b825d6)
+![Шесть типов слайдов — шесть макетов шаблона](asset:87c8e5bc07dc811c8e072dac54d4a1e054fe6abc7e61521ad9c1194b9c9efae4)
 
 <!-- slide-note -->
 Макеты: Cover, Talk content и «01…05 Раздел», Big number, Section, Closing. Названия разделов берутся из event.json встречи.
