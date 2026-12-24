@@ -1,0 +1,16 @@
+{
+ "_about": "Generic ПИК.ИИ template: replace these values for your meeting and rebuild, or edit the cover in PowerPoint (View → Slide Master).",
+ "badge": "ВСТРЕЧА №",
+ "date": "Дата",
+ "time": "Время (Самара)",
+ "where": "Онлайн",
+ "price": "Бесплатно",
+ "questions": ["Первый вопрос встречи: зачем слушателю приходить?",
+               "Второй вопрос встречи: что он унесёт с собой?"],
+ "name": "Имя Фамилия",
+ "role": ["Должность, организация", "Город или страна"],
+ "photo": "photo-placeholder.png",
+ "motto": "Технологии меняются. Люди остаются.",
+ "tag": "#ФондПотанина",
+ "sections": ["01 Раздел", "02 Раздел", "03 Раздел", "04 Раздел", "05 Раздел"]
+}
