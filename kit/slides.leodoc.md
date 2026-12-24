@@ -7,7 +7,7 @@ header: ""
 footer: ""
 lang: ru
 presentation:
-  template_sha256: e61ae9dd57da5e397b9b39801d71b52c55dd7b11a774d2eb8e4e2cc008caaaf4
+  template_sha256: af446e63c382c6898bef9df7703968dfe90fad2d849716fcbca1bcf46d0c5619
   layout: Talk content
   table_style:
     header_fill: FFFFFF

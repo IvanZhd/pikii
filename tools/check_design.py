@@ -12,11 +12,13 @@ import json, re, sys, zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-TOK = json.load(open(ROOT / 'brand' / 'tokens.json', encoding='utf-8'))
+_here = Path(__file__).resolve().parent   # beside this file in a release ZIP, brand/ in the repository
+TOK = json.load(open(_here / 'tokens.json' if (_here / 'tokens.json').exists() else ROOT / 'brand' / 'tokens.json', encoding='utf-8'))
 EMU = 914400
 PALETTE = {v['hex'].upper() for v in TOK['color'].values() if isinstance(v, dict)}
 SCALE = {v for k, v in TOK['type_scale_pt'].items() if not k.startswith('_') and k != 'figure_min'}
 CHK = TOK['checks']
+FONTS = {'Inter', 'Menlo', 'DejaVu Sans Mono', '+mn-lt', '+mj-lt'}   # theme references resolve to Inter
 DARK_LAYOUTS = {'Closing'}          # layouts drawn on the night background (the cover is light, as on the poster)
 
 
@@ -51,15 +53,21 @@ def check(pptx):
     slides = sorted((n for n in z.namelist() if re.fullmatch(r'ppt/slides/[^/]+\.xml', n)),
                     key=lambda n: int(re.search(r'(\d+)\.xml$', n).group(1)))
     findings = []
+    if abs(W / H - 16 / 9) > .01:
+        findings.append({'slide': 0, 'title': 'deck', 'kind': 'page', 'message': f'slides are {W / EMU:.2f} x {H / EMU:.2f} in, not 16:9'})
     for no, name in enumerate(slides, 1):
         x = z.read(name).decode()
         rels = z.read(name.replace('slides/', 'slides/_rels/') + '.rels').decode()
         layout_path = 'ppt/slideLayouts/' + re.search(r'slideLayouts/([^"]+)"', rels).group(1)
         layout = re.search(r'<p:cSld name="([^"]*)"', z.read(layout_path).decode()).group(1)
         title = (re.findall(r'<a:t(?:\s[^>]*)?>([^<]*)</a:t>', x) or ['?'])[0][:40]
-        bad = lambda kind, msg: findings.append(f'{no:>2} {title!r} [{kind}] {msg}')
+        bad = lambda kind, msg: findings.append({'slide': no, 'title': title, 'kind': kind, 'message': msg})
         bg = TOK['color']['night']['hex'] if layout in DARK_LAYOUTS else TOK['color']['white']['hex']
 
+        note = TOK['color']['note']['hex'].upper()   # LeoDoc draws slide notes in its own Noto Sans, note grey
+        faces = {f for rpr, f in re.findall(r'(<a:rPr.*?)<a:latin typeface="([^"]+)"', x, re.S) if f'val="{note}"' not in rpr.rsplit('<a:rPr', 1)[-1]}
+        for face in sorted(faces - FONTS):
+            bad('font', f'{face} is not a brand font ({", ".join(sorted(FONTS))})')
         for sz in sorted({int(s) / 100 for s in re.findall(r'<a:rPr[^>]*\ssz="(\d+)"', x)} - SCALE):
             bad('type', f'{sz:g} pt is not on the scale {sorted(SCALE)}')
         for c in sorted({c.upper() for c in re.findall(r'srgbClr val="(\w{6})"', x)} - PALETTE):
@@ -107,6 +115,6 @@ def check(pptx):
 
 if __name__ == '__main__':
     findings, n = check(sys.argv[1])
-    print('\n'.join(findings))
+    print('\n'.join(f"{f['slide']:>2} {f['title']!r} [{f['kind']}] {f['message']}" for f in findings))
     print(f'{n} slides, {len(findings)} findings')
     sys.exit(1 if findings else 0)

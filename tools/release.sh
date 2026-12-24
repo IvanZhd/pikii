@@ -19,11 +19,11 @@ $py tools/import_asset.py brand/brandbook.leodoc.md brand/assets/p_*.png >/dev/n
 bsha=$($py tools/make_template.py dist/brandbook-template.potx brand/brandbook-event.json | grep -o '[0-9a-f]\{64\}' | head -1)
 sed -i '' "s/template_sha256: [0-9a-f]\{64\}/template_sha256: $bsha/" brand/brandbook.leodoc.md
 $py tools/export.py brand/brandbook.leodoc.md "$out/pikii-brandbook" pdf pptx
-$py tools/check_design.py "$out/pikii-brandbook.pptx" | tail -1 | grep -q ' 0 findings' || { echo 'brand book design check failed'; exit 1; }
+uv run -q tools/pikii.py check "$out/pikii-brandbook.pptx" "$out/pikii-brandbook.pdf" >/dev/null || { echo 'brand book design check failed'; exit 1; }
 # 3. The design check must be clean.
-$py tools/check_design.py "$out/pikii-slides.pptx" | tail -1 | grep -q ' 0 findings' || { echo 'design check failed'; exit 1; }
+uv run -q tools/pikii.py check "$out/pikii-slides.pptx" "$out/pikii-slides.pdf" >/dev/null || { echo 'design check failed'; exit 1; }
 # 4. Instructions and sources people need beside the files.
-cp kit/README.md kit/SKILL.md kit/example_python_pptx.py kit/event.json kit/photo-placeholder.png brand/tokens.json brand/pik-logo.png "$out/"
+cp kit/README.md kit/SKILL.md kit/example_python_pptx.py kit/event.json kit/photo-placeholder.png brand/tokens.json brand/pik-logo.png tools/pikii.py tools/check_design.py "$out/"
 (cd dist && rm -f "pikii-$version.zip" && zip -qr "pikii-$version.zip" "pikii-$version")
 echo "built dist/pikii-$version.zip"
 

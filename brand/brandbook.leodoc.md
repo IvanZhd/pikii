@@ -7,7 +7,7 @@ header: ""
 footer: ""
 lang: ru
 presentation:
-  template_sha256: d3275bb6fa0c0210f9c81fceebec19f2cfa4b631f9bc0dab88c5ec4d739bab47
+  template_sha256: d0ab8809b374d2a8d2d7287e10d64fb6555f062c5bfe971f734aa99ff533476b
   layout: Talk content
   table_style:
     header_fill: FFFFFF
@@ -169,7 +169,7 @@ Financial Times Visual Vocabulary. Сравнение — столбцы, дол
 # Правила проверяет программа, а не глаз
 <!-- slide-layout: 05 Работа -->
 
-![Правила проверяет программа, а не глаз](asset:022c286bd833ab0c17e2601149babd8576fd27fd8231278aedb2e4fdca538ee7)
+![Правила проверяет программа, а не глаз](asset:7d84e22776257a0c775c1aed3b101821d4773b7306228f64f7b739cefd0c5f3d)
 
 <!-- slide-note -->
 check_design.py — кегль, цвет, контраст, поля, пропорции; check_slides.py — переполнение каждого слайда. Готово, когда обе проверки чистые и страницы сверены с афишей.

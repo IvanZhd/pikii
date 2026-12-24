@@ -136,7 +136,7 @@ def main(out):
                 + tx(61, 'Motto', M, I(6.6), I(8), H - I(6.6), [[(E['motto'], 18, NIGHT, True, True)]], anchor='ctr')
                 + tx(62, 'Tag', W - M - I(3), I(6.6), I(3), H - I(6.6), [('r', [(E['tag'], 16, NIGHT, False, False)])], anchor='ctr'))
         return (pic(20, M, I(0.33), lw, I(0.62))
-                + tx(21, 'Badge', W - M - I(2.7), I(0.4), I(2.7), I(0.5), [('ctr', [(E['badge'], 16, 'FFFFFF', True, False)])], fill=ORANGE, anchor='ctr')
+                + tx(21, 'Badge', W - M - I(2.7), I(0.4), I(2.7), I(0.5), [('ctr', [(E['badge'], 16, 'FFFFFF', True, False)])], fill=C['orange_deep'], anchor='ctr')  # 3.2:1 with white; poster orange is 2.6:1
                 + title(size=T['title_poster'], y=I(1.12), h=I(1.75), color=NIGHT, w=I(8.1))
                 + sp(22, 'Underline', M, I(2.74), I(5.8), I(0.055), fill=ORANGE)
                 + sp(3, 'Body', M, I(2.88), I(7.9), I(0.78), ph='body', size=1600, color=NIGHT, bold=True)

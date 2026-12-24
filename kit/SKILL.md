@@ -54,7 +54,16 @@ GREY, ACCENT, NAVY = '#546F83', '#E86C00', '#092B48'   # bars grey, the one that
 1. Render to PDF (PowerPoint, Keynote or LibreOffice) and look at every page next to the poster.
 2. No text overflows its box; nothing sits outside the 0.6 in side margins.
 3. One orange accent per slide; every number has a note; the title of each slide reads as a conclusion.
-4. If the pikii tools and LeoDoc are present: `python3 -I tools/check_design.py deck.pptx` must report 0 findings.
+4. Run the brand check on the exported PDF and on the PPTX; both must report 0 findings:
+
+   ```
+   uv run pikii.py check deck.pdf deck.pptx --json      # in the pikii repository: uv run tools/pikii.py …
+   ```
+
+   It checks page size, fonts, sizes, colours, contrast against what is drawn behind the text, margins,
+   picture proportions and headline length. Each finding has `slide`, `kind`, `message` and `fix`:
+   apply the fix, export again, check again until the list is empty. `uv run pikii.py rules` prints
+   the whole brand (tokens.json and this file) as JSON. Without uv: `pip install pymupdf`, then `python3 pikii.py`.
 
 ## Запрос для чата (copy into ChatGPT, Claude, DeepSeek or GigaChat)
 

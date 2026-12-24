@@ -9,7 +9,20 @@
 | --- | --- |
 | `brand/` | `tokens.json` — единственный источник чисел: цвета, кегли, именованные стили текста, размеры элементов, сетка. `brandbook.leodoc.md` — брендбук-презентация, её обложка `brandbook-event.json`; страницы `assets/p_*.png` рисует `tools/brandbook_panels.py` из токенов, образцы с афиши и слайдов — `visual/src/`. Логотип |
 | `kit/` | Инструкции для людей (`README.md`) и для ИИ (`SKILL.md`), данные обложки `event.json`, пример на python-pptx, исходник образцов слайдов |
-| `tools/` | Сборка шаблона из `tokens.json` и `event.json`, проверка оформления, экспорт через LeoDoc, выпуск релиза |
+| `tools/` | `pikii.py` — проверка презентации (CLI, API, JSON для ИИ); сборка шаблона из `tokens.json` и `event.json`, экспорт через LeoDoc, страницы брендбука, выпуск релиза |
+
+## Проверка презентации
+
+```
+uv run tools/pikii.py check deck.pdf deck.pptx          # отчёт по слайдам; код выхода 1, если есть находки
+uv run tools/pikii.py check deck.pdf --json             # то же для программ и ИИ-агентов: slide, kind, message, fix
+uv run tools/pikii.py rules                             # весь бренд одним JSON: tokens.json и SKILL.md
+```
+
+PDF из любой программы (PowerPoint, Keynote, Google Slides, LeoDoc): размер страницы, шрифт, кегль, цвет,
+контраст с тем, что нарисовано под текстом, поля, длина заголовка. PPTX: то же плюс пропорции картинок.
+Из Python: `check(path)` в `tools/pikii.py`. ИИ-агенты (Claude Code, Codex, Cursor) вызывают CLI по
+инструкции `kit/SKILL.md`; отдельный MCP-сервер не нужен — агенты с оболочкой работают с CLI дешевле.
 
 ## Выпуск
 

@@ -405,13 +405,13 @@ def p_typo():
 
 def p_check():
     steps = [('tokens.json', 'цвета, кегли, стили'), ('make_template.py', 'шаблон из токенов и event.json'), ('слайды', 'LeoDoc или PowerPoint'),
-             ('check_design.py', 'кегль, цвет, контраст, поля, пропорции'), ('release.sh', 'ZIP и релиз на GitHub')]
+             ('pikii check', 'PDF и PPTX: шрифт, кегль, цвет, контраст, поля'), ('release.sh', 'ZIP и релиз на GitHub')]
     flow = ''.join(f'<div style="flex:1;background:{C["navy"] if i == 3 else C["surface"]};border-radius:8px;padding:8px 10px"><div class="mono" style="font-size:12px;font-weight:600;color:{"#fff" if i == 3 else C["night"]}">{a}</div>'
                    f'<div style="font-size:11px;color:{C["on_dark_dim"] if i == 3 else C["grey"]}">{b}</div></div>' + ('' if i == 4 else f'<div style="align-self:center;color:{C["grey"]}">→</div>') for i, (a, b) in enumerate(steps))
     term = (f'<div style="background:{C["night"]};border-radius:8px;padding:14px 16px;font:12px/1.6 Menlo,monospace;color:{C["on_dark_dim"]}">'
-            f'<div>$ check_design.py talk.pptx</div><div style="color:#fff">24 slides, 0 findings</div><div style="margin-top:6px">$ release.sh 2.0.0 --publish</div>'
-            f'<div>pptx 625615 · pdf 664401 · pdf 102064</div><div style="color:#fff">built dist/pikii-2.0.0.zip</div></div>')
-    checks = ['Кегль — только из шкалы', 'Цвет — только из палитры, и в графиках', 'Контраст — по WCAG 2', 'Поля — ничего за полями, одна левая линия', 'Пропорции — ни одна картинка не сжата', 'Переполнение — LeoDoc останавливает выпуск, текст не сжимается']
+            f'<div>$ uv run pikii.py check talk.pdf talk.pptx</div><div style="color:#fff">talk.pdf: 0 findings · talk.pptx: 0 findings</div><div style="margin-top:6px">$ release.sh 2.2.0 --publish</div>'
+            f'<div>…</div><div style="color:#fff">built dist/pikii-2.2.0.zip</div><div style="margin-top:6px">$ pikii.py check deck.pdf --json  # для ИИ-агента</div></div>')
+    checks = ['Шрифт — Inter, код — Menlo', 'Кегль — только из шкалы', 'Цвет — только из палитры, и в графиках', 'Контраст — по WCAG 2', 'Поля — ничего за полями, одна левая линия', 'Пропорции — ни одна картинка не сжата', 'Заголовок — не длиннее 58 знаков', 'Каждая находка — с готовым исправлением']
     ch = ''.join(f'<div style="display:flex;gap:8px;margin:5px 0;font-size:12px"><span class="ok">да</span>{c}</div>' for c in checks)
     return (f'{head("Правила проверяет программа, а не глаз")}<div style="display:flex;gap:8px">{flow}</div>'
             f'<div style="display:flex;gap:30px;margin-top:22px"><div style="width:520px">{term}</div><div style="flex:1">{ch}</div></div>')
