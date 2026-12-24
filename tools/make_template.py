@@ -202,7 +202,11 @@ def main(out):
         parts['[Content_Types].xml'] = parts['[Content_Types].xml'].decode().replace('</Types>', '<Default Extension="png" ContentType="image/png"/></Types>').encode()
     with zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED) as o:
         for n in ['[Content_Types].xml'] + sorted(k for k in parts if k != '[Content_Types].xml'):
-            o.writestr(n, parts[n])
+            # fixed entry times and document dates: the same inputs give the same template sha256
+            data = parts[n]
+            if n == 'docProps/core.xml':
+                data = re.sub(rb'(<dcterms:(?:created|modified)[^>]*>)[^<]*', rb'\g<1>2026-12-24T00:00:00Z', data)
+            o.writestr(zipfile.ZipInfo(n, date_time=(2026, 12, 24, 0, 0, 0)), data, zipfile.ZIP_DEFLATED)
     data = open(out, 'rb').read()
     req = {"id": 1, "operation": "presentation_template", "params": {"bytes_base64": base64.b64encode(data).decode()}}
     r = json.loads(subprocess.run([CORE], input=(json.dumps(req) + '\n').encode(), capture_output=True).stdout.decode().splitlines()[0])
