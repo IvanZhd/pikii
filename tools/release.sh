@@ -13,7 +13,13 @@ sed -i '' "s/template_sha256: [0-9a-f]\{64\}/template_sha256: $sha/" kit/slides.
 # 2. Sample slides (images relinked if they changed) and the brand book.
 $py tools/import_asset.py kit/slides.leodoc.md kit/assets/example-chart.svg kit/assets/example-project.png >/dev/null
 $py tools/export.py kit/slides.leodoc.md "$out/pikii-slides" pptx pdf
-$py tools/export.py brand/brandbook.leodoc.md "$out/pikii-brandbook" pdf
+# Brand book: a deck with its own cover; its pages are drawn from tokens.json.
+$py tools/brandbook_panels.py brand/assets >/dev/null
+$py tools/import_asset.py brand/brandbook.leodoc.md brand/assets/p_*.png >/dev/null
+bsha=$($py tools/make_template.py dist/brandbook-template.potx brand/brandbook-event.json | grep -o '[0-9a-f]\{64\}' | head -1)
+sed -i '' "s/template_sha256: [0-9a-f]\{64\}/template_sha256: $bsha/" brand/brandbook.leodoc.md
+$py tools/export.py brand/brandbook.leodoc.md "$out/pikii-brandbook" pdf pptx
+$py tools/check_design.py "$out/pikii-brandbook.pptx" | tail -1 | grep -q ' 0 findings' || { echo 'brand book design check failed'; exit 1; }
 # 3. The design check must be clean.
 $py tools/check_design.py "$out/pikii-slides.pptx" | tail -1 | grep -q ' 0 findings' || { echo 'design check failed'; exit 1; }
 # 4. Instructions and sources people need beside the files.
