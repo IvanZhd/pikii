@@ -19,6 +19,28 @@ LOGO = os.path.join(HERE, '..', 'brand', 'pik-logo.png')     # 851 x 204, cut fr
 EVENT_PATH = sys.argv[2] if len(sys.argv) > 2 else os.path.join(HERE, '..', 'kit', 'event.json')
 EVENT = json.load(open(EVENT_PATH, encoding='utf-8'))
 PHOTO = os.path.join(os.path.dirname(os.path.abspath(EVENT_PATH)), EVENT['photo'])
+XML_DECL = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+
+
+def check_package(parts):
+    """Every reference resolves: PowerPoint offers to repair a package where one does not."""
+    import posixpath
+    types = parts['[Content_Types].xml'].decode(); bad = []
+    defaults = set(re.findall(r'<Default\b[^>]*Extension="([^"]+)"', types))
+    overrides = set(p.lstrip('/') for p in re.findall(r'<Override\b[^>]*PartName="([^"]+)"', types))
+    bad += [f'content type for a missing part: {p}' for p in sorted(overrides - set(parts))]
+    bad += [f'part without a content type: {n}' for n in parts if n != '[Content_Types].xml' and n not in overrides and n.rsplit('.', 1)[-1] not in defaults]
+    for n in [n for n in parts if n.endswith('.xml') and '_rels' not in n and n != '[Content_Types].xml']:
+        d, f = posixpath.split(n); rels = parts.get(posixpath.join(d, '_rels', f + '.rels'), b'').decode()
+        ids = dict(re.findall(r'<Relationship\b(?=[^>]*\bId="([^"]+)")(?=[^>]*\bTarget="([^"]+)")', rels))
+        if 'TargetMode="External"' in rels: bad.append(f'{n}: external relationship')
+        bad += [f'{n}: r:{a}="{i}" has no relationship' for a, i in re.findall(r'\br:(id|embed|link|pict)="([^"]+)"', parts[n].decode()) if i not in ids]
+        bad += [f'{n}: relationship {i} points to a missing part {t}' for i, t in ids.items() if posixpath.normpath(posixpath.join(d, t)) not in parts]
+    top = parts['_rels/.rels'].decode()
+    bad += [f'_rels/.rels points to a missing part {t}' for t in re.findall(r'Target="/?([^"]+)"', top) if t not in parts]
+    assert not bad, 'broken template package:\n  ' + '\n  '.join(bad)
+
+
 NS_R = 'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"'
 
 
@@ -80,14 +102,24 @@ def main(out):
     parts = {n: z.read(n) for n in z.namelist() if not n.startswith('ppt/slides/')}
     # keep presentation without slides
     pres = parts['ppt/presentation.xml'].decode()
-    pres = re.sub(r'<p:sldIdLst>.*?</p:sldIdLst>', '', pres)
+    pres = re.sub(r'<p:sldIdLst\b[^>]*>.*?</p:sldIdLst>', '', pres, flags=re.S)   # LeoDoc writes xmlns on these tags
     parts['ppt/presentation.xml'] = pres.encode()
     rels = parts['ppt/_rels/presentation.xml.rels'].decode()
     rels = re.sub(r'<Relationship [^>]*relationships/slide"[^>]*/>', '', rels)
     parts['ppt/_rels/presentation.xml.rels'] = rels.encode()
     types = parts['[Content_Types].xml'].decode()
-    types = re.sub(r'<Override PartName="/ppt/slides/[^"]*"[^>]*/>', '', types)
+    types = re.sub(r'<Override\b[^>]*PartName="/ppt/slides/[^"]*"[^>]*/>', '', types)
     types = types.replace('presentation.main+xml', 'template.main+xml')
+    # the parts PowerPoint itself always writes; without them some versions offer to repair the file
+    P = 'http://schemas.openxmlformats.org/presentationml/2006/main'; CT = 'application/vnd.openxmlformats-officedocument.presentationml.'
+    RT = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/'
+    for name, xml, ct, rt in (('presProps', f'<p:presentationPr xmlns:p="{P}"/>', 'presProps', 'presProps'),
+                              ('viewProps', f'<p:viewPr xmlns:p="{P}"/>', 'viewProps', 'viewProps'),
+                              ('tableStyles', '<a:tblStyleLst xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" def="{5C22544A-7EE6-4342-B048-85BDC9FD1C3A}"/>', 'tableStyles', 'tableStyles')):
+        parts[f'ppt/{name}.xml'] = (XML_DECL + xml).encode()
+        types = types.replace('</Types>', f'<Override PartName="/ppt/{name}.xml" ContentType="{CT}{ct}+xml"/></Types>')
+        rels = rels.replace('</Relationships>', f'<Relationship Id="rId{name}" Type="{RT}{rt}" Target="{name}.xml"/></Relationships>')
+    parts['ppt/_rels/presentation.xml.rels'] = rels.encode()
     parts['[Content_Types].xml'] = types.encode()
 
     master = parts['ppt/slideMasters/slideMaster1.xml'].decode().replace('FFFFFF', BG)
@@ -200,6 +232,7 @@ def main(out):
                                              f'<Relationship Id="rIdPhoto" Type="{image}" Target="../media/speaker.png"/></Relationships>').encode()
     if 'Extension="png"' not in parts['[Content_Types].xml'].decode():
         parts['[Content_Types].xml'] = parts['[Content_Types].xml'].decode().replace('</Types>', '<Default Extension="png" ContentType="image/png"/></Types>').encode()
+    check_package(parts)
     with zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED) as o:
         for n in ['[Content_Types].xml'] + sorted(k for k in parts if k != '[Content_Types].xml'):
             # fixed entry times and document dates: the same inputs give the same template sha256

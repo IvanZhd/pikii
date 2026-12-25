@@ -7,7 +7,7 @@ header: ""
 footer: ""
 lang: ru
 presentation:
-  template_sha256: d0ab8809b374d2a8d2d7287e10d64fb6555f062c5bfe971f734aa99ff533476b
+  template_sha256: e557f248be2336036fb1ee932f91731cb18ca82f1090b65ada11d56dc4c065da
   layout: Talk content
   table_style:
     header_fill: FFFFFF
@@ -129,7 +129,7 @@ Inter — OFL, полная кириллица; LeoDoc встраивает ег
 # Шесть типов слайдов — шесть макетов шаблона
 <!-- slide-layout: 03 Макет -->
 
-![Шесть типов слайдов — шесть макетов шаблона](asset:87c8e5bc07dc811c8e072dac54d4a1e054fe6abc7e61521ad9c1194b9c9efae4)
+![Шесть типов слайдов — шесть макетов шаблона](asset:dc85e6a0d2a757eb81f863cc5cd5710d5d0477e68891e1592ab4c20901874c0f)
 
 <!-- slide-note -->
 Макеты: Cover, Talk content и «01…05 Раздел», Big number, Section, Closing. Названия разделов берутся из event.json встречи.

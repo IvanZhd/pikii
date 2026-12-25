@@ -25,7 +25,7 @@ def _find(name, repo_dir):
 
 TOK = json.loads(_find('tokens.json', 'brand').read_text(encoding='utf-8'))
 SKILL = _find('SKILL.md', 'kit')
-VERSION = '2.2.0'
+VERSION = '2.2.1'
 
 # What to do about each kind of finding: agents act on this text.
 FIX = {
